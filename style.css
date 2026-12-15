@@ -112,3 +112,21 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .small{font-size:14px}
 .center{text-align:center}
 .hide{display:none!important}
+
+/* 問答口訣 */
+.mnem{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--gold-soft);border-left:4px solid var(--gold)}
+.mnem .mh{font-size:13px;font-weight:700;color:var(--muted)}
+.mnem .mt{font-size:22px;font-weight:800;line-height:1.4;margin:2px 0 4px;overflow-wrap:anywhere;word-break:break-word}
+.mnem .md,.qmn .md{font-size:14px;color:var(--muted);overflow-wrap:anywhere;word-break:break-word}
+.hintbtn{background:var(--gold-soft);color:var(--text);border:1px solid var(--gold)}
+.qmn summary{display:block;cursor:pointer;list-style:none;min-height:44px}
+.qmn summary::-webkit-details-marker{display:none}
+.qmn .qn{display:inline-block;font-size:12px;font-weight:700;color:var(--muted);margin-right:6px}
+.qmn .qq{font-size:14px;color:var(--text);overflow-wrap:anywhere;word-break:break-word}
+.qmn .qm{display:block;font-size:19px;font-weight:800;margin-top:4px;overflow-wrap:anywhere;word-break:break-word}
+.qmn[open] .md{margin-top:8px}
+details.card.qmn summary{display:grid;grid-template-columns:auto 1fr auto;column-gap:6px;align-items:start}
+details.card.qmn summary .qn{grid-column:1;margin:3px 0 0;white-space:nowrap}
+details.card.qmn summary .qq{grid-column:2;font-weight:600}
+details.card.qmn summary .qm{grid-column:1 / span 2;margin-top:6px}
+details.card.qmn summary:after{grid-column:3;grid-row:1 / span 2;align-self:center}

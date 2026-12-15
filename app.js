@@ -151,6 +151,13 @@ function qaList(it) {
   it.t.forEach(function (x) { ul.appendChild(h('li', { text: x })); });
   return ul;
 }
+function mnemBlock(it) {
+  if (it.s !== 'qa' || !it.m) return null;
+  return h('div', { class: 'mnem' },
+    h('div', { class: 'mh', text: '💡 口訣' }),
+    h('div', { class: 'mt', text: it.m }),
+    h('div', { class: 'md', text: '拆解：' + it.d }));
+}
 function whyBlock(it, label) {
   return [h('div', { class: 'lab', text: label }), h('div', { class: 'why', text: it.w })];
 }
@@ -175,6 +182,8 @@ function questionCard(it, o) {
   wrap.appendChild(h('div', { class: 'qtext', text: it.q }));
   var optsBox = h('div');
   wrap.appendChild(optsBox);
+  var hintBox = h('div');
+  wrap.appendChild(hintBox);
   wrap.appendChild(fbBox);
   wrap.appendChild(nextBox);
 
@@ -220,10 +229,12 @@ function questionCard(it, o) {
     optsBox.innerHTML = '';
     fbBox.innerHTML = '';
     nextBox.innerHTML = '';
+    hintBox.innerHTML = '';
     var fb = h('div', { class: 'fb info' });
     fb.appendChild(h('div', { class: 'st', text: '答案' }));
     if (it.s === 'qa') fb.appendChild(qaList(it)); else fb.appendChild(h('div', { class: 'val', text: it.t }));
     if (it.nt) fb.appendChild(h('div', { class: 'small muted', text: '備註：' + it.nt }));
+    var mb = mnemBlock(it); if (mb) fb.appendChild(mb);
     whyBlock(it, it.s === 'qa' ? '記憶重點／解析' : '解析（為什麼）').forEach(function (n) { fb.appendChild(n); });
     fbBox.appendChild(fb);
     if (selfOk == null) {
@@ -256,6 +267,17 @@ function questionCard(it, o) {
         if (it.s === 'tf') it.o.forEach(function (t) { ob.appendChild(h('div', { class: 'opt', style: 'justify-content:center;min-height:56px' }, t)); });
         else it.o.forEach(function (t, i) { ob.appendChild(h('div', { class: 'opt' }, h('span', { class: 'no', text: String(i + 1) }), h('span', { text: t }))); });
         optsBox.appendChild(ob);
+      }
+      if (it.s === 'qa' && it.m) {
+        var hintShown = false;
+        var hb = h('button', { class: 'btn hintbtn full', style: 'margin-top:8px', text: '💡 看口訣提示', 'aria-expanded': 'false', onclick: function () {
+          hintShown = !hintShown;
+          hintBox.innerHTML = '';
+          if (hintShown) hintBox.appendChild(mnemBlock(it));
+          hb.textContent = hintShown ? '💡 收起口訣提示' : '💡 看口訣提示';
+          hb.setAttribute('aria-expanded', hintShown ? 'true' : 'false');
+        } });
+        nextBox.appendChild(hb);
       }
       nextBox.appendChild(h('button', { class: 'btn primary full', style: 'margin-top:8px', text: '顯示答案', onclick: function () { showReveal(null, true); } }));
       return;
@@ -396,6 +418,7 @@ function reviewCard(it) {
   var fb = h('div', { class: 'fb ok' });
   fb.appendChild(h('div', { class: 'lab', style: 'margin-top:0', text: '正確答案' }));
   if (it.s === 'qa') fb.appendChild(qaList(it)); else fb.appendChild(h('div', { class: 'val', text: it.t }));
+  var rmb = mnemBlock(it); if (rmb) fb.appendChild(rmb);
   fb.appendChild(h('div', { class: 'lab', text: it.s === 'qa' ? '記憶重點／解析' : '解析（為什麼）' }));
   fb.appendChild(h('div', { class: 'why', text: it.w }));
   c.appendChild(fb);
@@ -550,7 +573,7 @@ function viewNotes() {
       window.scrollTo({ top: y, behavior: 'smooth' });
     } }));
   }
-  chip('速記總表', 'cheat'); chip('陷阱對照', 'traps');
+  chip('速記總表', 'cheat'); chip('陷阱對照', 'traps'); chip('問答口訣', 'qamnem');
   N.TOPICS.forEach(function (t, i) { chip(t.h.length > 8 ? t.h.slice(0, 8) + '…' : t.h, 't' + i); });
   root.appendChild(chips);
   root.appendChild(h('div', { class: 'muted', text: '建議順序：先背「速記總表」的口訣，再看「陷阱對照」（題庫常考的錯誤版本），最後按主題複習。' }));
@@ -560,6 +583,19 @@ function viewNotes() {
     var c = h('div', { class: 'card cheat' }, h('b', { text: r[0] }), h('div', { text: r[1] }));
     if (r[2]) c.appendChild(h('span', { class: 'mn', text: '口訣：' + r[2] }));
     root.appendChild(c);
+  });
+  var hq = h('h2', { text: '問答口訣（100 題）' }); anchors.qamnem = hq; root.appendChild(hq);
+  root.appendChild(h('div', { class: 'muted small', text: '每題一句口訣：點題目可展開看「拆解」。口訣是幫你回想答案的提示，完整答案以題庫為準。' }));
+  ITEMS.filter(function (x) { return x.s === 'qa'; }).forEach(function (it) {
+    var d = h('details', { class: 'card qmn' },
+      h('summary', null,
+        h('span', { class: 'qn', text: '第 ' + it.n + ' 題' }),
+        h('span', { class: 'qq', text: it.q }),
+        h('span', { class: 'qm', text: '💡 ' + it.m })));
+    d.appendChild(h('div', { class: 'md', text: '拆解：' + it.d }));
+    d.appendChild(h('div', { class: 'lab', text: '答案' }));
+    d.appendChild(qaList(it));
+    root.appendChild(d);
   });
   var h2 = h('h2', { text: '陷阱對照（常見錯誤版本）' }); anchors.traps = h2; root.appendChild(h2);
   N.TRAPS.forEach(function (r) {
