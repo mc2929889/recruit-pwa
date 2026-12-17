@@ -130,3 +130,22 @@ details.card.qmn summary .qn{grid-column:1;margin:3px 0 0;white-space:nowrap}
 details.card.qmn summary .qq{grid-column:2;font-weight:600}
 details.card.qmn summary .qm{grid-column:1 / span 2;margin-top:6px}
 details.card.qmn summary:after{grid-column:3;grid-row:1 / span 2;align-self:center}
+
+/* 問答總覽 */
+.qctl{padding:12px}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.rbtn{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;font-weight:700;padding:4px}
+.rbtn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tbtn{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;font-weight:600;padding:4px 2px;line-height:1.25}
+.tbtn.on{background:var(--gold-soft);border-color:var(--gold)}
+.qall .qq2{font-weight:700;font-size:17px;margin:6px 0 8px;overflow-wrap:anywhere;word-break:break-word}
+.ansbox{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:12px;padding:8px 12px}
+.ansbox .alab{font-size:13px;font-weight:700;color:var(--ok)}
+.ansbox ul{margin:4px 0 0;padding-left:20px}
+.ansbox li{overflow-wrap:anywhere;word-break:break-word}
+.wbtn{margin-top:8px;min-height:40px;border:0;background:transparent;color:var(--blue);font-size:15px;font-weight:600;padding:4px 2px}
+.wtag{font-size:12px;font-weight:700;color:var(--ng);background:var(--ng-soft);border-radius:8px;padding:2px 8px}
+
+/* 6 個分頁：標籤不換行 */
+nav#tabs button{white-space:nowrap;font-size:10.5px}

@@ -1,6 +1,6 @@
 
 // Offline-first service worker: precache every asset, serve cache first.
-var CACHE = 'recruit-pwa-v3-20261215';
+var CACHE = 'recruit-pwa-v4-20261217';
 var ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'data.js', 'manifest.json',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', function (e) {

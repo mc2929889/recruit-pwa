@@ -110,9 +110,10 @@ var ICONS = {
   notes: '<svg viewBox="0 0 24 24"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M8 9h7M8 13h7"/></svg>',
   quiz: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.8v.2"/></svg>',
   cards: '<svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="14" height="11" rx="2.5"/><path d="M7 3.5h11a2.5 2.5 0 0 1 2.5 2.5v9"/></svg>',
+  qall: '<svg viewBox="0 0 24 24"><path d="M4 5.5h16M4 10h10M4 14.5h16M4 19h10"/><path d="M17 9.5l1.6 1.6 3-3.2M17 18.5l1.6 1.6 3-3.2"/></svg>',
   wrong: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-3.5L6 20z"/><path d="M9.5 8.5l5 5M14.5 8.5l-5 5"/></svg>'
 };
-var TABS = [['daily', '今日100題'], ['notes', '速記筆記'], ['quiz', '自由刷題'], ['cards', '閃卡'], ['wrong', '錯題本']];
+var TABS = [['daily', '今日100題'], ['qall', '問答總覽'], ['notes', '速記筆記'], ['quiz', '自由刷題'], ['cards', '閃卡'], ['wrong', '錯題本']];
 function renderTabs() {
   $tabs.innerHTML = '';
   var wc = wrongKeys().length;
@@ -560,6 +561,54 @@ function viewWrong() {
   return root;
 }
 
+/* ---------- 問答總覽：題目與答案一起看 ---------- */
+var QA_PREF = { range: 0, wrongOnly: false, mnem: true, whyAll: false };
+var QA_RANGES = [[1, 100, '全部'], [1, 20, '1-20'], [21, 40, '21-40'], [41, 60, '41-60'], [61, 80, '61-80'], [81, 100, '81-100']];
+function viewQAll() {
+  setTitle('問答總覽', '題目＋答案一次看');
+  var root = h('div');
+  var ctl = h('div', { class: 'card qctl' });
+  ctl.appendChild(h('div', { class: 'muted small', text: '點選題號範圍，分段背誦' }));
+  var grid = h('div', { class: 'rgrid' });
+  QA_RANGES.forEach(function (r, i) {
+    grid.appendChild(h('button', { class: 'rbtn' + (QA_PREF.range === i && !QA_PREF.wrongOnly ? ' on' : ''), text: r[2], onclick: function () { QA_PREF.range = i; QA_PREF.wrongOnly = false; render(); } }));
+  });
+  ctl.appendChild(grid);
+  var wrongN = wrongKeys('qa').length;
+  var row = h('div', { class: 'tgrid' });
+  function tog(label, on, fn) { row.appendChild(h('button', { class: 'tbtn' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: fn }, label + (on ? '：開' : '：關'))); }
+  row.appendChild(h('button', { class: 'tbtn' + (QA_PREF.wrongOnly ? ' on' : ''), 'aria-pressed': QA_PREF.wrongOnly ? 'true' : 'false', text: '只看錯題（' + wrongN + '）', onclick: function () { QA_PREF.wrongOnly = !QA_PREF.wrongOnly; render(); } }));
+  tog('💡 口訣', QA_PREF.mnem, function () { QA_PREF.mnem = !QA_PREF.mnem; render(); });
+  tog('📖 詳細解析', QA_PREF.whyAll, function () { QA_PREF.whyAll = !QA_PREF.whyAll; render(); });
+  ctl.appendChild(row);
+  root.appendChild(ctl);
+
+  var rg = QA_RANGES[QA_PREF.range];
+  var list = ITEMS.filter(function (x) { return x.s === 'qa'; }).sort(function (a, b) { return a.n - b.n; });
+  if (QA_PREF.wrongOnly) list = list.filter(function (x) { return !!S.wrong[x.k]; });
+  else list = list.filter(function (x) { return x.n >= rg[0] && x.n <= rg[1]; });
+  root.appendChild(h('div', { class: 'muted small', style: 'margin:4px 2px 8px', text: (QA_PREF.wrongOnly ? '只看錯題' : (QA_PREF.range === 0 ? '全部' : '第 ' + rg[2] + ' 題')) + '：共 ' + list.length + ' 題' }));
+  if (!list.length) root.appendChild(h('div', { class: 'card muted', text: '目前沒有問答錯題。答「不會」的問答題會出現在這裡。' }));
+  list.forEach(function (it) {
+    var c = h('div', { class: 'card qall' });
+    c.appendChild(h('div', { class: 'qhead' }, h('span', { class: 'tag gold', text: '問答題 第 ' + it.n + ' 題' }), S.wrong[it.k] ? h('span', { class: 'wtag', text: '錯題' }) : h('span')));
+    c.appendChild(h('div', { class: 'qq2', text: it.q }));
+    c.appendChild(h('div', { class: 'ansbox' }, h('div', { class: 'alab', text: '✔ 正確答案' }), qaList(it)));
+    if (QA_PREF.mnem && it.m) c.appendChild(mnemBlock(it));
+    var why = h('div', { class: 'whybox' + (QA_PREF.whyAll ? '' : ' hide') }, h('div', { class: 'lab', text: '記憶重點／解析' }), h('div', { class: 'why', text: it.w }));
+    var wb = h('button', { class: 'wbtn', text: QA_PREF.whyAll ? '收起解析' : '展開解析', onclick: function () {
+      var hidden = why.classList.contains('hide');
+      why.classList.toggle('hide', !hidden);
+      wb.textContent = hidden ? '收起解析' : '展開解析';
+    } });
+    c.appendChild(wb);
+    c.appendChild(why);
+    root.appendChild(c);
+  });
+  root.appendChild(h('button', { class: 'btn full', style: 'margin-top:8px', text: '↑ 回到頂端', onclick: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+  return root;
+}
+
 function viewNotes() {
   setTitle('速記筆記', '115/3/17 題庫');
   var root = h('div');
@@ -573,6 +622,7 @@ function viewNotes() {
       window.scrollTo({ top: y, behavior: 'smooth' });
     } }));
   }
+  root.appendChild(h('button', { class: 'btn full', style: 'margin:8px 0', text: '📋 問答總覽：題目＋答案一起看（100 題）›', onclick: function () { go('qall'); } }));
   chip('速記總表', 'cheat'); chip('陷阱對照', 'traps'); chip('問答口訣', 'qamnem');
   N.TOPICS.forEach(function (t, i) { chip(t.h.length > 8 ? t.h.slice(0, 8) + '…' : t.h, 't' + i); });
   root.appendChild(chips);
@@ -621,6 +671,7 @@ function render() {
   var node;
   if (sess && sess.mode !== 'daily') node = renderSession();
   else if (view === 'daily') node = viewDaily();
+  else if (view === 'qall') node = viewQAll();
   else if (view === 'notes') node = viewNotes();
   else if (view === 'quiz') node = setupView('quiz');
   else if (view === 'cards') node = setupView('cards');
